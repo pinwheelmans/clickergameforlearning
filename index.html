@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clicker Game</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 50px;
+        }
+
+        h1 {
+            font-size: 50px;
+        }
+
+        h2 {
+            font-size: 40px;
+        }
+
+        h3 {
+            font-size: 30px;
+        }
+
+        #shop {
+            display: none;
+        }
+
+        #click-upgrades button {
+            display: block;
+            margin: 10px auto;
+            font-size: 24px;
+            padding: 15px 30px;
+        }
+
+        button {
+            font-size: 24px;
+            padding: 15px 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu -->
+    <div id="main-menu">
+        <h1>Clicks: <span id="Clicks">0</span></h1>
+        <button id="click-btn">Click Me!</button>
+        <br><br>
+        <button id="shop-btn">Shop</button>
+    </div>
+
+    <!-- Shop -->
+    <div id="shop">
+        <h2>Shop</h2>
+
+        <h3>Click Upgrades</h3>
+        <div id="click-upgrades">
+            <button class="upgrade-btn" data-type="click" data-value="1">Super Clicker +1/click (1 click)</button>
+        </div>
+
+        <br>
+        <button id="back-btn">Back</button>
+    </div>
+
+    <script>
+        let Clicks = 0;
+        let clicksPerClick = 1;
+
+        const ClicksEl = document.getElementById("Clicks");
+        const clickBtn = document.getElementById("click-btn");
+        const shopBtn = document.getElementById("shop-btn");
+        const backBtn = document.getElementById("back-btn");
+        const mainMenu = document.getElementById("main-menu");
+        const shop = document.getElementById("shop");
+
+        clickBtn.addEventListener("click", () => {
+            Clicks += clicksPerClick;
+            ClicksEl.textContent = Clicks;
+        });
+
+        shopBtn.addEventListener("click", () => {
+            mainMenu.style.display = "none";
+            shop.style.display = "block";
+        });
+
+        backBtn.addEventListener("click", () => {
+            shop.style.display = "none";
+            mainMenu.style.display = "block";
+        });
+
+        // Handle click upgrades
+        const upgradeButtons = document.querySelectorAll(".upgrade-btn");
+        upgradeButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const type = btn.dataset.type;
+                const value = parseInt(btn.dataset.value);
+
+                if (Clicks >= 1) {
+                    Clicks -= 1;
+                    ClicksEl.textContent = Clicks;
+
+                    if (type === "click") {
+                        clicksPerClick += value;
+                        btn.disabled = true;
+                        btn.textContent += " (Bought)";
+                        const nextUpgrade = document.createElement("button");
+                        nextUpgrade.className = "upgrade-btn";
+                        nextUpgrade.dataset.type = "click";
+                        nextUpgrade.dataset.value = 1;
+                        nextUpgrade.textContent = "Ultra Clicker +" + clicksPerClick + "/click (1 click)";
+                        document.getElementById("click-upgrades").appendChild(nextUpgrade);
+                        nextUpgrade.addEventListener("click", upgradeClick);
+                    }
+                }
+            });
+        });
+
+        function upgradeClick() {
+            const btn = this;
+            const value = parseInt(btn.dataset.value);
+            if (Clicks >= 1) {
+                Clicks -= 1;
+                ClicksEl.textContent = Clicks;
+                clicksPerClick += value;
+                btn.disabled = true;
+                btn.textContent += " (Bought)";
+            }
+        }
+    </script>
+</body>
+</html>
